@@ -2857,10 +2857,12 @@ public class WifiStateMachine extends StateMachine implements WifiNative.WifiRss
                             + " - " + Thread.currentThread().getStackTrace()[5].getMethodName());
                 }
                 mWifiNative.setSuspendOptimizations(true);
+                mWifiNative.setPowerSave(true);
             }
         } else {
             mSuspendOptNeedsDisabled |= reason;
             mWifiNative.setSuspendOptimizations(false);
+            mWifiNative.setPowerSave(false);
         }
     }
 
@@ -3403,7 +3405,7 @@ public class WifiStateMachine extends StateMachine implements WifiNative.WifiRss
     void handlePostDhcpSetup() {
         /* Restore power save and suspend optimizations */
         setSuspendOptimizationsNative(SUSPEND_DUE_TO_DHCP, true);
-        mWifiNative.setPowerSave(true);
+        mWifiNative.setPowerSave(!mScreenOn);
 
         p2pSendMessage(WifiP2pServiceImpl.BLOCK_DISCOVERY, WifiP2pServiceImpl.DISABLED);
 
@@ -4390,7 +4392,7 @@ public class WifiStateMachine extends StateMachine implements WifiNative.WifiRss
             mWifiNative.setSuspendOptimizations(mSuspendOptNeedsDisabled == 0
                     && mUserWantsSuspendOpt.get());
 
-            mWifiNative.setPowerSave(true);
+            mWifiNative.setPowerSave(!mScreenOn);
 
             if (mP2pSupported) {
                 if (mOperationalMode == CONNECT_MODE) {
