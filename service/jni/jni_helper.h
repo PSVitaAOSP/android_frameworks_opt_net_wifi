@@ -50,12 +50,7 @@ public:
         return tObj;
     }
     T clone();
-    JNIObject<T>& operator = (const JNIObject<T>& rhs) {
-        release();
-        mHelper = rhs.mHelper;
-        mObj = rhs.mObj;
-        return *this;
-    }
+    JNIObject<T>& operator = (const JNIObject<T>& rhs);
     void print() {
         ALOGD("holding %p", mObj);
     }
@@ -84,6 +79,16 @@ private:
     jobject newLocalRef(jobject obj);
     void deleteLocalRef(jobject obj);
 };
+
+// Defined here, where JNIHelper is complete (newer clang checks this
+// non-dependent assignment when the template is defined).
+template<typename T>
+JNIObject<T>& JNIObject<T>::operator = (const JNIObject<T>& rhs) {
+    release();
+    mHelper = rhs.mHelper;
+    mObj = rhs.mObj;
+    return *this;
+}
 
 template<typename T>
 JNIObject<T>::JNIObject(JNIHelper &helper, T obj)
